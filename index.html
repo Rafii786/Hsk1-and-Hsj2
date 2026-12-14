@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MandarinPulse — HSK Exam Simulator</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #1a56db;
+      --primary-hover: #1e429f;
+      --accent: #0e7490;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Header */
+    header {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      background: #2563eb;
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .brand h1 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .timer-box {
+      background: #1e293b;
+      border: 1px solid #334155;
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      font-size: 15px;
+      color: #38bdf8;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .timer-box.low {
+      color: #f87171;
+      border-color: #ef4444;
+    }
+
+    .toggle-btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #475569;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .toggle-btn.active {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #0284c7;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 960px;
+      width: 100%;
+      margin: 24px auto;
+      padding: 0 16px;
+      flex: 1;
+    }
+
+    /* Start Screen */
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      padding: 28px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.04);
+    }
+
+    .intro-title {
+      font-size: 24px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: #0f172a;
+    }
+
+    .intro-sub {
+      color: var(--muted);
+      margin-bottom: 20px;
+      font-size: 15px;
+    }
+
+    .exam-specs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .spec-item {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .spec-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .spec-value {
+      font-size: 17px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-top: 2px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background: #f9fafb;
+      border-color: #cbd5e1;
+    }
+
+    /* Exam Layout */
+    .exam-grid {
+      display: grid;
+      grid-template-columns: 1fr 260px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 780px) {
+      .exam-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .section-pill {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    .section-pill.reading {
+      background: #f0fdf4;
+      color: #15803d;
+    }
+
+    .q-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .q-num {
+      font-size: 16px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .flag-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    .flag-btn.flagged {
+      background: var(--warning-bg);
+      border-color: var(--warning);
+      color: var(--warning);
+      font-weight: 600;
+    }
+
+    /* Audio Console */
+    .audio-box {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .audio-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .audio-btn {
+      background: #0284c7;
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .audio-btn:hover {
+      background: #0369a1;
+    }
+
+    .audio-btn.sub {
+      background: #ffffff;
+      color: #0369a1;
+      border: 1px solid #7dd3fc;
+    }
+
+    .audio-btn.sub:hover {
+      background: #e0f2fe;
+    }
+
+    .audio-status {
+      font-size: 12px;
+      color: #0369a1;
+      font-weight: 600;
+    }
+
+    .script-box {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #7dd3fc;
+      display: none;
+    }
+
+    .script-box.visible {
+      display: block;
+    }
+
+    /* Chinese & Pinyin */
+    .zh-block {
+      margin-bottom: 16px;
+    }
+
+    .zh-text {
+      font-size: 22px;
+      font-weight: 700;
+      color: #0f172a;
+      letter-spacing: 0.5px;
+    }
+
+    .py-text {
+      font-size: 14px;
+      color: #0284c7;
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    body.hide-pinyin .py-text {
+      display: none;
+    }
+
+    .prompt-note {
+      font-size: 14px;
+      color: #475569;
+      background: #f8fafc;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border-left: 3px solid #94a3b8;
+      margin-bottom: 16px;
+    }
+
+    /* Options */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-card {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #ffffff;
+    }
+
+    .option-card:hover {
+      border-color: #93c5fd;
+      background: #f8fafc;
+    }
+
+    .option-card.selected {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .option-letter {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .option-card.selected .option-letter {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .option-zh {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    /* Navigation Footer */
+    .nav-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Sidebar Navigator */
+    .nav-panel h3 {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: #334155;
+    }
+
+    .nav-group-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 10px 0 6px;
+    }
+
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .nav-num {
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .nav-num.current {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(26, 86, 219, 0.25);
+    }
+
+    .nav-num.answered {
+      background: #dbeafe;
+      color: #1e40af;
+      border-color: #93c5fd;
+    }
+
+    .nav-num.flagged::after {
+      content: "";
+      width: 7px;
+      height: 7px;
+      background: var(--warning);
+      border-radius: 50%;
+      position: absolute;
+      top: 3px;
+      right: 3px;
+    }
+
+    /* Results Screen */
+    .score-banner {
+      background: linear-gradient(135deg, #0f172a, #1e3a8a);
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .total-score {
+      font-size: 38px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .pass-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+
+    .pass-badge.pass {
+      background: #10b981;
+      color: #064e3b;
+    }
+
+    .pass-badge.fail {
+      background: #f87171;
+      color: #7f1d1d;
+    }
+
+    .sub-scores {
+      display: flex;
+      gap: 16px;
+    }
+
+    .sub-card {
+      background: rgba(255,255,255,0.1);
+      padding: 12px 18px;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .review-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .review-item.correct {
+      border-left: 5px solid var(--success);
+    }
+
+    .review-item.wrong {
+      border-left: 5px solid var(--danger);
+    }
+
+    .rationale-box {
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 12px;
+      font-size: 14px;
+      color: #334155;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="brand-badge">HSK 1 • CH 1–3</span>
+    <h1>MandarinPulse — HSK Exam Simulator</h1>
+  </div>
+  <div class="controls">
+    <button id="pinyinToggle" class="toggle-btn active" onclick="togglePinyin()">Pinyin: ON</button>
+    <div id="timerBox" class="timer-box hidden">⏱ <span id="timerText">18:00</span></div>
+  </div>
+</header>
+
+<div class="container">
+  <!-- START SCREEN -->
+  <div id="startScreen" class="card">
+    <div class="intro-title">HSK 1 (Chapters 1–3) Official Style Mock Test</div>
+    <p class="intro-sub">
+      Yeh mock test asli HSK computer-based exam ke pattern par banaya gaya hai. Is mein <strong>听力 (Listening)</strong> aur <strong>阅读 (Reading)</strong> donon sections shamil hain, aur Pinyin by default ON hai.
+    </p>
+    <div class="exam-specs">
+      <div class="spec-item">
+        <div class="spec-label">听力 Listening Section</div>
+        <div class="spec-value">8 Questions (100 Pts)</div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-label">阅读 Reading Section</div>
+        <div class="spec-value">8 Questions (100 Pts)</div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-label">Passing Score</div>
+        <div class="spec-value">120 / 200 Points</div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-label">Exam Duration</div>
+        <div class="spec-value">18 Minutes</div>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="startExam()">Start HSK Mock Exam →</button>
+  </div>
+
+  <!-- EXAM SCREEN -->
+  <div id="examScreen" class="exam-grid hidden">
+    <div class="card">
+      <div id="sectionBadge" class="section-pill">听力 • Listening Section</div>
+      <div class="q-header">
+        <div id="qCounter" class="q-num">Question 1 of 16</div>
+        <button id="flagBtn" class="flag-btn" onclick="toggleFlag()">🚩 Flag Question</button>
+      </div>
+
+      <!-- Listening Console -->
+      <div id="audioConsole" class="audio-box hidden">
+        <div class="audio-top">
+          <button class="audio-btn" onclick="playAudio(1.0, true)">🔊 Play Audio (2x HSK)</button>
+          <button class="audio-btn sub" onclick="playAudio(1.0, false)">↻ Replay (1x)</button>
+          <button class="audio-btn sub" onclick="playAudio(0.75, false)">🐢 Slow (0.75x)</button>
+          <button class="audio-btn sub" onclick="toggleScript()">📄 Show / Hide Script</button>
+        </div>
+        <div id="audioStatus" class="audio-status">Audio ready — click Play Audio to listen.</div>
+        <div id="scriptBox" class="script-box"></div>
+      </div>
+
+      <div id="promptNote" class="prompt-note"></div>
+      <div id="questionBody" class="zh-block"></div>
+      <div id="optionsList" class="options-list"></div>
+
+      <div class="nav-footer">
+        <button id="prevBtn" class="btn-secondary" onclick="prevQuestion()">← Previous</button>
+        <button id="nextBtn" class="btn-primary" onclick="nextQuestion()">Next →</button>
+      </div>
+    </div>
+
+    <!-- Right Navigator -->
+    <div class="card nav-panel">
+      <h3>Question Navigator</h3>
+      <div class="nav-group-label">听力 Listening (1–8)</div>
+      <div id="navListening" class="nav-grid"></div>
+      <div class="nav-group-label">阅读 Reading (9–16)</div>
+      <div id="navReading" class="nav-grid"></div>
+      <button class="btn-primary" style="width:100%; justify-content:center; margin-top:18px; background:#059669;" onclick="submitExam()">Submit Exam</button>
+    </div>
+  </div>
+
+  <!-- RESULTS SCREEN -->
+  <div id="resultScreen" class="card hidden">
+    <div class="score-banner">
+      <div>
+        <div style="font-size:13px; text-transform:uppercase; opacity:0.8; font-weight:700;">Official HSK Score Report</div>
+        <div id="totalScoreText" class="total-score">0 / 200</div>
+        <div id="passBadge" class="pass-badge pass">PASSED</div>
+      </div>
+      <div class="sub-scores">
+        <div class="sub-card">
+          <div style="font-size:12px; opacity:0.8;">听力 Listening</div>
+          <div id="listenScoreText" style="font-size:22px; font-weight:800;">0 / 100</div>
+        </div>
+        <div class="sub-card">
+          <div style="font-size:12px; opacity:0.8;">阅读 Reading</div>
+          <div id="readScoreText" style="font-size:22px; font-weight:800;">0 / 100</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
+      <h2 style="font-size:20px;">Detailed Answer Review (Roman Urdu Explanations)</h2>
+      <button class="btn-secondary" onclick="restartExam()">↻ Retake Exam</button>
+    </div>
+
+    <div id="reviewContainer"></div>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  // LISTENING (1-8)
+  {
+    id: 1,
+    section: "listening",
+    part: "听力 Part 1 • Statement vs. Scene Verification",
+    instruction: "Audio sunein aur dekhein ke neeche diya gaya scene audio se match karta hai ya nahi.",
+    audioLines: [
+      { speaker: "女", zh: "您好！请问，您叫什么名字？", py: "Nín hǎo! Qǐngwèn, nín jiào shénme míngzi?" }
+    ],
+    zh: "Scene: Aik student apne ustad (teacher) se adab se unka naam pooch raha hai.",
+    py: "Polite greeting using 您 (nín) + asking name",
+    options: [
+      { zh: "对 (Duì) — True / Match", py: "Audio aur scene bilkul match karte hain" },
+      { zh: "错 (Cuò) — False / Mismatch", py: "Audio aur scene match nahi karte" }
+    ],
+    correct: 0,
+    rationale: "Audio mein '您好' (Nín hǎo — adab se salam) aur '您叫什么名字？' (Aap ka naam kya hai?) bola gaya hai, jo ustad ya baray shakhs se baat karne ka bilkul sahi tareeqa hai."
+  },
+  {
+    id: 2,
+    section: "listening",
+    part: "听力 Part 1 • Statement vs. Scene Verification",
+    instruction: "Audio sunein aur tasdeeq karein ke neeche likhi baat sahi hai ya ghalat.",
+    audioLines: [
+      { speaker: "男", zh: "我是中国人，我不是美国人。", py: "Wǒ shì Zhōngguórén, wǒ bú shì Měiguórén." }
+    ],
+    zh: "Scene: Bolne wala shakhs America (美国) ka rehne wala hai.",
+    py: "Speaker says he is NOT American (不是美国人)",
+    options: [
+      { zh: "对 (Duì) — True / Match", py: "Statement sahi hai" },
+      { zh: "错 (Cuò) — False / Mismatch", py: "Statement ghalat hai" }
+    ],
+    correct: 1,
+    rationale: "Audio mein woh wazeh kehta hai '我是中国人，我不是美国人' (Main Chinese hoon, main American nahi hoon). Is liye scene ghalat (错) hai."
+  },
+  {
+    id: 3,
+    section: "listening",
+    part: "听力 Part 2 • Short Dialogue Comprehension",
+    instruction: "Do logon ki guftagu sunein aur sawal ka sahi jawab chunein.",
+    audioLines: [
+      { speaker: "男", zh: "对不起！", py: "Duìbuqǐ!" },
+      { speaker: "女", zh: "没关系。", py: "Méi guānxi." }
+    ],
+    zh: "问：女的是什么意思？",
+    py: "Wèn: Nǚ de shì shénme yìsi? (Larki ke jawab ka kya matlab hai?)",
+    options: [
+      { zh: "她不客气", py: "Tā bú kèqi (Woh shukriya ka jawab de rahi hai)" },
+      { zh: "她原谅了男的", py: "Tā yuánliàng le nán de (Koi baat nahi / Maaf kiya)" },
+      { zh: "她叫没关系", py: "Tā jiào Méi guānxi (Uska naam Mei Guanxi hai)" }
+    ],
+    correct: 1,
+    rationale: "'对不起' (Duìbuqǐ) ka matlab 'Maaf kijiye' hota hai, aur is ka standard jawab '没关系' (Méi guānxi — Koi baat nahi) hota hai. '不客气' sirf '谢谢' ke jawab mein aata hai."
+  },
+  {
+    id: 4,
+    section: "listening",
+    part: "听力 Part 2 • Short Dialogue Comprehension",
+    instruction: "Guftagu sunein aur maloom karein ke larki kaun hai.",
+    audioLines: [
+      { speaker: "男", zh: "你是老师吗？", py: "Nǐ shì lǎoshī ma?" },
+      { speaker: "女", zh: "我不是老师，我是学生。", py: "Wǒ bú shì lǎoshī, wǒ shì xuésheng." }
+    ],
+    zh: "问：女的是谁？",
+    py: "Wèn: Nǚ de shì shéi? (Larki kaun hai?)",
+    options: [
+      { zh: "老师", py: "lǎoshī (Teacher)" },
+      { zh: "学生", py: "xuésheng (Student)" },
+      { zh: "中国人", py: "Zhōngguórén (Chinese person)" }
+    ],
+    correct: 1,
+    rationale: "Larki kehti hai '我不是老师，我是学生' (Main teacher nahi hoon, main student hoon). HSK listening mein aksar pehle negative trap ('不是老师') bol kar phir asal jawab ('是学生') diya jata hai."
+  },
+  {
+    id: 5,
+    section: "listening",
+    part: "听力 Part 3 • Dialogue & Inference",
+    instruction: "Guftagu sunein aur sahi natija (option) muntakhib karein.",
+    audioLines: [
+      { speaker: "女", zh: "你好！你叫什么名字？", py: "Nǐ hǎo! Nǐ jiào shénme míngzi?" },
+      { speaker: "男", zh: "我叫大卫。你呢？", py: "Wǒ jiào Dàwèi. Nǐ ne?" },
+      { speaker: "女", zh: "我叫李月。", py: "Wǒ jiào Lǐ Yuè." }
+    ],
+    zh: "问：男的叫什么名字？",
+    py: "Wèn: Nán de jiào shénme míngzi? (Larke ka naam kya hai?)",
+    options: [
+      { zh: "李月", py: "Lǐ Yuè" },
+      { zh: "大卫", py: "Dàwèi (David)" },
+      { zh: "老师", py: "Lǎoshī" }
+    ],
+    correct: 1,
+    rationale: "Larka (男) kehta hai '我叫大卫' (Mera naam Dawei/David hai), jabke larki (女) ka naam Li Yue (李月) hai. Sawal mein '男的' (larke) ka naam poochha gaya hai."
+  },
+  {
+    id: 6,
+    section: "listening",
+    part: "听力 Part 3 • Dialogue & Inference",
+    instruction: "Guftagu sunein aur larki ki nationality (mulk) batayein.",
+    audioLines: [
+      { speaker: "男", zh: "李月，你是哪国人？", py: "Lǐ Yuè, nǐ shì nǎ guó rén?" },
+      { speaker: "女", zh: "我是中国人。你呢？", py: "Wǒ shì Zhōngguórén. Nǐ ne?" },
+      { speaker: "男", zh: "我是美国人。", py: "Wǒ shì Měiguórén." }
+    ],
+    zh: "问：李月是哪国人？",
+    py: "Wèn: Lǐ Yuè shì nǎ guó rén? (Li Yue kis mulk ki hain?)",
+    options: [
+      { zh: "美国人", py: "Měiguórén (American)" },
+      { zh: "中国人", py: "Zhōngguórén (Chinese)" },
+      { zh: "哪国人", py: "Nǎ guó rén (Which country)" }
+    ],
+    correct: 1,
+    rationale: "Li Yue jawab deti hain '我是中国人' (Main Chinese hoon). Larka American (美国人) hai, lekin sawal Li Yue ke bare mein hai."
+  },
+  {
+    id: 7,
+    section: "listening",
+    part: "听力 Part 3 • Dialogue & Inference",
+    instruction: "Guftagu sunein aur sahi jawab chunein.",
+    audioLines: [
+      { speaker: "男", zh: "谢谢你！", py: "Xièxie nǐ!" },
+      { speaker: "女", zh: "不客气！再见！", py: "Bú kèqi! Zàijiàn!" }
+    ],
+    zh: "问：他们现在要做什么？",
+    py: "Wèn: Tāmen xiànzài yào zuò shénme? (Woh ab kya karne lage hain?)",
+    options: [
+      { zh: "说再见（离开）", py: "Shuō zàijiàn (Alvida keh kar ja rahe hain)" },
+      { zh: "问名字", py: "Wèn míngzi (Naam pooch rahe hain)" },
+      { zh: "说对不起", py: "Shuō duìbuqǐ (Maafi maang rahe hain)" }
+    ],
+    correct: 0,
+    rationale: "Guftagu ke aakhir mein '再见' (Zàijiàn — Goodbye) kaha gaya hai, jis ka matlab hai woh ab rukhsat ho rahe hain."
+  },
+  {
+    id: 8,
+    section: "listening",
+    part: "听力 Part 3 • Dialogue & Inference",
+    instruction: "Guftagu sunein aur dekhein ke larka teacher hai ya nahi.",
+    audioLines: [
+      { speaker: "女", zh: "王老师，您好！", py: "Wáng lǎoshī, nín hǎo!" },
+      { speaker: "男", zh: "你好！你是学生吗？", py: "Nǐ hǎo! Nǐ shì xuésheng ma?" },
+      { speaker: "女", zh: "是，我是学生。", py: "Shì, wǒ shì xuésheng." }
+    ],
+    zh: "问：男的是谁？",
+    py: "Wèn: Nán de shì shéi? (Larka/Mard kaun hai?)",
+    options: [
+      { zh: "王老师", py: "Wáng lǎoshī (Teacher Wang)" },
+      { zh: "学生", py: "xuésheng (Student)" },
+      { zh: "美国人", py: "Měiguórén (American)" }
+    ],
+    correct: 0,
+    rationale: "Larki ne unhein '王老师' (Teacher Wang) keh kar mukhatib kiya hai, is liye woh Teacher Wang hain."
+  },
+
+  // READING (9-16)
+  {
+    id: 9,
+    section: "reading",
+    part: "阅读 Part 1 • Character & Visual Trap",
+    instruction: "Khaali jagah (____) mein sawaliya lafz (Which) bharein.",
+    zh: "你是 ____ 国人？",
+    py: "Nǐ shì ____ guó rén?",
+    options: [
+      { zh: "哪", py: "nǎ (which — munh wala radical 口)" },
+      { zh: "那", py: "nà (that — baghair 口 radical ke)" },
+      { zh: "什么", py: "shénme (what)" }
+    ],
+    correct: 0,
+    rationale: "HSK ka mashhoor character trap: '哪' (nǎ, left side par 口 radical) ka matlab 'kaunsa / which' hota hai, jabke '那' (nà) ka matlab 'woh / that' hota hai. Mulk poochhne ke liye '哪国人' aata hai."
+  },
+  {
+    id: 10,
+    section: "reading",
+    part: "阅读 Part 1 • Character & Visual Trap",
+    instruction: "Is jumle mein 'insan / person' ke liye sahi character chunein.",
+    zh: "他不是中国 ____ 。",
+    py: "Tā bú shì Zhōngguó ____ .",
+    options: [
+      { zh: "入", py: "rù (enter — dahina stroke upar se jura hua)" },
+      { zh: "人", py: "rén (person — baya stroke upar, dahina neeche)" },
+      { zh: "八", py: "bā (eight — dono strokes alag)" }
+    ],
+    correct: 1,
+    rationale: "'人' (rén) ka matlab insan/person hai. '入' (rù — dakhil hona) aur '八' (bā — 8) dikhne mein milte julte hain lekin bilkul alag alfaaz hain."
+  },
+  {
+    id: 11,
+    section: "reading",
+    part: "阅读 Part 2 • Grammar & Tone Sandhi",
+    instruction: "'是' (shì) se pehle '不' (bù) ki sahi tone aur character chunein.",
+    zh: "我 ____ 老师，我是学生。",
+    py: "Wǒ ____ lǎoshī, wǒ shì xuésheng.",
+    options: [
+      { zh: "不是 (bú shì)", py: "4th tone se pehle 不 badal kar 2nd tone bú ban jata hai" },
+      { zh: "不是 (bù shì)", py: "4th tone par hi rehta hai" },
+      { zh: "没是 (méi shì)", py: "是 ke saath 没 lagta hai" }
+    ],
+    correct: 0,
+    rationale: "HSK 1 Chapter 3 ka ahem rule: Jab '不' (bù, 4th tone) ke foran baad koi aur 4th tone aaye (jaise 是 shì), to '不' ki tone badal kar 2nd tone 'bú' ho jati hai (不是 bú shì). Aur '是' ke saath kabhi '没' nahi lagta."
+  },
+  {
+    id: 12,
+    section: "reading",
+    part: "阅读 Part 2 • Grammar Trap (吗 Rule)",
+    instruction: "In mein se kaunsa jumla grammar ke lihaz se BILKUL SAHI hai?",
+    zh: "Sahi sawaliya jumla chunein (Aap ka naam kya hai?):",
+    py: "Choose the grammatically correct question:",
+    options: [
+      { zh: "你叫什么名字吗？", py: "Nǐ jiào shénme míngzi ma?" },
+      { zh: "你叫什么名字？", py: "Nǐ jiào shénme míngzi?" },
+      { zh: "你是叫什么名字？", py: "Nǐ shì jiào shénme míngzi?" }
+    ],
+    correct: 1,
+    rationale: "Jab jumle mein pehle se sawaliya lafz '什么' (shénme) ya '哪' (nǎ) maujood ho, to aakhir mein kabhi '吗' (ma) nahi lagaya jata. Is liye '你叫什么名字？' sahi hai."
+  },
+  {
+    id: 13,
+    section: "reading",
+    part: "阅读 Part 2 • Surname (姓) vs Full Name (叫)",
+    instruction: "Kisi ka sirf khandani naam (surname) poochhne ke liye sahi lafz chunein.",
+    zh: "请问，您贵 ____ ？",
+    py: "Qǐngwèn, nín guì ____ ?",
+    options: [
+      { zh: "姓", py: "xìng (surname / family name)" },
+      { zh: "叫", py: "jiào (to be called)" },
+      { zh: "名字", py: "míngzi (full name / given name)" }
+    ],
+    correct: 0,
+    rationale: "Adab se kisi ka surname poochhne ke liye '您贵姓？' (Nín guì xìng?) bola jata hai. '贵' (guì) sirf '姓' ke saath aata hai, '叫' ya '名字' ke saath nahi."
+  },
+  {
+    id: 14,
+    section: "reading",
+    part: "阅读 Part 3 • Dialogue Matching",
+    instruction: "Pehle jumle ka sabse munasib jawab chunein.",
+    zh: "A: 谢谢你们！
+B: ________",
+    py: "A: Xièxie nǐmen! — B: ________",
+    options: [
+      { zh: "不客气！", py: "Bú kèqi! (You're welcome!)" },
+      { zh: "没关系！", py: "Méi guānxi! (It doesn't matter!)" },
+      { zh: "我叫李月。", py: "Wǒ jiào Lǐ Yuè. (My name is Li Yue.)" }
+    ],
+    correct: 0,
+    rationale: "'谢谢' (Shukriya) ka jawab hamesha '不客气' (Bú kèqi) hota hai. '没关系' sirf maafi ('对不起') ke jawab mein bola jata hai."
+  },
+  {
+    id: 15,
+    section: "reading",
+    part: "阅读 Part 3 • Particle 呢 (ne) Usage",
+    instruction: "Guftagu mukammal karne ke liye khaali jagah pur karein.",
+    zh: "A: 我是学生，你 ____ ？
+B: 我也是学生。",
+    py: "A: Wǒ shì xuésheng, nǐ ____ ? — B: Wǒ yě shì xuésheng.",
+    options: [
+      { zh: "吗", py: "ma (haan/na wala sawal)" },
+      { zh: "呢", py: "ne (aur tum? / what about you?)" },
+      { zh: "什么", py: "shénme (kya)" }
+    ],
+    correct: 1,
+    rationale: "Jab ek baat keh kar wohi sawal samne wale par wapas daalna ho ('Main student hoon, aur tum?'), to '你呢？' (Nǐ ne?) istemal hota hai."
+  },
+  {
+    id: 16,
+    section: "reading",
+    part: "阅读 Part 3 • Tone Sandhi Rule (你好)",
+    instruction: "Pinyin pronunciation rule ke mutabiq sahi bayan chunein.",
+    zh: "“你好” (nǐ + hǎo) ko bolte waqt Pinyin ki tones kaise parhi jati hain?",
+    py: "How are the tones of 你好 pronounced in spoken Mandarin?",
+    options: [
+      { zh: "ní hǎo (2nd tone + 3rd tone)", py: "Pehli 3rd tone badal kar 2nd tone ho jati hai" },
+      { zh: "nǐ hǎo (3rd tone + 3rd tone)", py: "Dono 3rd tone hi boli jati hain" },
+      { zh: "nì hǎo (4th tone + 3rd tone)", py: "Pehli tone 4th ban jati hai" }
+    ],
+    correct: 0,
+    rationale: "Mandarin ka bunyadi rule: Jab do 3rd tones aik saath aayein (nǐ + hǎo), to pehle lafz ki tone bolne mein 2nd tone (ní hǎo) ban jati hai, halanke likhne mein 3rd tone hi likhi jati hai."
+  }
+];
+
+let currentIdx = 0;
+let userAnswers = new Array(QUESTIONS.length).fill(null);
+let flagged = new Array(QUESTIONS.length).fill(false);
+let pinyinOn = true;
+let timerSeconds = 18 * 60;
+let timerInterval = null;
+let scriptVisible = false;
+
+function togglePinyin() {
+  pinyinOn = !pinyinOn;
+  document.body.classList.toggle("hide-pinyin", !pinyinOn);
+  const btn = document.getElementById("pinyinToggle");
+  btn.textContent = pinyinOn ? "Pinyin: ON" : "Pinyin: OFF";
+  btn.classList.toggle("active", pinyinOn);
+}
+
+function startExam() {
+  document.getElementById("startScreen").classList.add("hidden");
+  document.getElementById("examScreen").classList.remove("hidden");
+  document.getElementById("timerBox").classList.remove("hidden");
+  buildNavigator();
+  renderQuestion();
+  startTimer();
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    timerSeconds--;
+    if (timerSeconds <= 0) {
+      clearInterval(timerInterval);
+      submitExam();
+      return;
+    }
+    const mins = String(Math.floor(timerSeconds / 60)).padStart(2, "0");
+    const secs = String(timerSeconds % 60).padStart(2, "0");
+    document.getElementById("timerText").textContent = `${mins}:${secs}`;
+    if (timerSeconds <= 120) {
+      document.getElementById("timerBox").classList.add("low");
+    }
+  }, 1000);
+}
+
+function buildNavigator() {
+  const listenGrid = document.getElementById("navListening");
+  const readGrid = document.getElementById("navReading");
+  listenGrid.innerHTML = "";
+  readGrid.innerHTML = "";
+
+  QUESTIONS.forEach((q, idx) => {
+    const btn = document.createElement("button");
+    btn.className = "nav-num";
+    btn.textContent = q.id;
+    btn.id = `nav-btn-${idx}`;
+    btn.onclick = () => {
+      stopAudio();
+      currentIdx = idx;
+      renderQuestion();
+    };
+    if (q.section === "listening") listenGrid.appendChild(btn);
+    else readGrid.appendChild(btn);
+  });
+}
+
+function updateNavigator() {
+  QUESTIONS.forEach((q, idx) => {
+    const btn = document.getElementById(`nav-btn-${idx}`);
+    if (!btn) return;
+    btn.classList.toggle("current", idx === currentIdx);
+    btn.classList.toggle("answered", userAnswers[idx] !== null);
+    btn.classList.toggle("flagged", flagged[idx]);
+  });
+}
+
+function renderQuestion() {
+  const q = QUESTIONS[currentIdx];
+  scriptVisible = false;
+  document.getElementById("scriptBox").classList.remove("visible");
+
+  const badge = document.getElementById("sectionBadge");
+  badge.textContent = q.part;
+  badge.className = q.section === "listening" ? "section-pill" : "section-pill reading";
+
+  document.getElementById("qCounter").textContent = `Question ${currentIdx + 1} of ${QUESTIONS.length}`;
+
+  const flagBtn = document.getElementById("flagBtn");
+  flagBtn.classList.toggle("flagged", flagged[currentIdx]);
+  flagBtn.textContent = flagged[currentIdx] ? "🚩 Flagged" : "🚩 Flag Question";
+
+  // Audio console
+  const audioConsole = document.getElementById("audioConsole");
+  if (q.section === "listening") {
+    audioConsole.classList.remove("hidden");
+    document.getElementById("audioStatus").textContent = "Audio ready — click Play Audio to listen.";
+    const scriptHtml = q.audioLines.map(line => `
+      <div style="margin-bottom:6px;">
+        <strong>${line.speaker}:</strong> <span style="font-size:17px; font-weight:700;">${line.zh}</span>
+        <div class="py-text">${line.py}</div>
+      </div>
+    `).join("");
+    document.getElementById("scriptBox").innerHTML = scriptHtml;
+  } else {
+    audioConsole.classList.add("hidden");
+  }
+
+  document.getElementById("promptNote").textContent = q.instruction;
+
+  document.getElementById("questionBody").innerHTML = `
+    <div class="zh-text" style="white-space:pre-line;">${q.zh}</div>
+    <div class="py-text">${q.py}</div>
+  `;
+
+  const letters = ["A", "B", "C", "D"];
+  const optionsList = document.getElementById("optionsList");
+  optionsList.innerHTML = "";
+
+  q.options.forEach((opt, optIdx) => {
+    const card = document.createElement("div");
+    card.className = "option-card" + (userAnswers[currentIdx] === optIdx ? " selected" : "");
+    card.onclick = () => selectOption(optIdx);
+    card.innerHTML = `
+      <div class="option-letter">${letters[optIdx]}</div>
+      <div>
+        <div class="option-zh">${opt.zh}</div>
+        <div class="py-text">${opt.py}</div>
+      </div>
+    `;
+    optionsList.appendChild(card);
+  });
+
+  document.getElementById("prevBtn").disabled = currentIdx === 0;
+  document.getElementById("nextBtn").textContent = currentIdx === QUESTIONS.length - 1 ? "Finish & Submit ✓" : "Next →";
+
+  updateNavigator();
+}
+
+function selectOption(optIdx) {
+  userAnswers[currentIdx] = optIdx;
+  renderQuestion();
+}
+
+function toggleFlag() {
+  flagged[currentIdx] = !flagged[currentIdx];
+  renderQuestion();
+}
+
+function prevQuestion() {
+  if (currentIdx > 0) {
+    stopAudio();
+    currentIdx--;
+    renderQuestion();
+  }
+}
+
+function nextQuestion() {
+  stopAudio();
+  if (currentIdx < QUESTIONS.length - 1) {
+    currentIdx++;
+    renderQuestion();
+  } else {
+    submitExam();
+  }
+}
+
+function toggleScript() {
+  scriptVisible = !scriptVisible;
+  document.getElementById("scriptBox").classList.toggle("visible", scriptVisible);
+}
+
+function stopAudio() {
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
+}
+
+function playAudio(rate, repeatTwice, customIdx = null) {
+  const q = QUESTIONS[customIdx !== null ? customIdx : currentIdx];
+  if (!q || !q.audioLines) return;
+
+  if (!("speechSynthesis" in window)) {
+    alert("Aap ka browser speech audio support nahi karta. Script dekhne ke liye Show Script dabayein.");
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+  const statusEl = document.getElementById("audioStatus");
+  if (statusEl && customIdx === null) {
+    statusEl.textContent = repeatTwice ? "Playing Mandarin audio (2x HSK repeat)..." : "Playing Mandarin audio...";
+  }
+
+  const linesToSpeak = repeatTwice ? [...q.audioLines, ...q.audioLines] : [...q.audioLines];
+  let i = 0;
+
+  function speakNext() {
+    if (i >= linesToSpeak.length) {
+      if (statusEl && customIdx === null) {
+        statusEl.textContent = "Playback complete.";
+      }
+      return;
+    }
+    const utter = new SpeechSynthesisUtterance(linesToSpeak[i].zh);
+    utter.lang = "zh-CN";
+    utter.rate = rate;
+    utter.pitch = linesToSpeak[i].speaker === "女" ? 1.15 : 0.9;
+    utter.onend = () => {
+      i++;
+      setTimeout(speakNext, 450);
+    };
+    window.speechSynthesis.speak(utter);
+  }
+
+  speakNext();
+}
+
+function submitExam() {
+  stopAudio();
+  clearInterval(timerInterval);
+
+  let listenCorrect = 0;
+  let readCorrect = 0;
+
+  QUESTIONS.forEach((q, idx) => {
+    if (userAnswers[idx] === q.correct) {
+      if (q.section === "listening") listenCorrect++;
+      else readCorrect++;
+    }
+  });
+
+  const listenScore = Math.round((listenCorrect / 8) * 100);
+  const readScore = Math.round((readCorrect / 8) * 100);
+  const totalScore = listenScore + readScore;
+  const passed = totalScore >= 120;
+
+  document.getElementById("examScreen").classList.add("hidden");
+  document.getElementById("timerBox").classList.add("hidden");
+  document.getElementById("resultScreen").classList.remove("hidden");
+
+  document.getElementById("totalScoreText").textContent = `${totalScore} / 200`;
+  document.getElementById("listenScoreText").textContent = `${listenScore} / 100`;
+  document.getElementById("readScoreText").textContent = `${readScore} / 100`;
+
+  const passBadge = document.getElementById("passBadge");
+  passBadge.textContent = passed ? "PASSED (≥ 120 Required)" : "NOT PASSED (< 120 Required)";
+  passBadge.className = "pass-badge " + (passed ? "pass" : "fail");
+
+  const reviewContainer = document.getElementById("reviewContainer");
+  reviewContainer.innerHTML = "";
+
+  QUESTIONS.forEach((q, idx) => {
+    const userChoice = userAnswers[idx];
+    const isCorrect = userChoice === q.correct;
+    const userText = userChoice !== null ? `${q.options[userChoice].zh} (${q.options[userChoice].py})` : "Not Answered";
+    const correctText = `${q.options[q.correct].zh} (${q.options[q.correct].py})`;
+
+    const audioHtml = q.section === "listening" ? `
+      <div style="margin:8px 0; padding:10px; background:#f0f9ff; border-radius:8px;">
+        <button class="audio-btn sub" style="margin-bottom:6px;" onclick="playAudio(1.0, false, ${idx})">🔊 Replay Audio</button>
+        ${q.audioLines.map(l => `<div><strong>${l.speaker}:</strong> ${l.zh} <span class="py-text" style="display:inline;">(${l.py})</span></div>`).join("")}
+      </div>
+    ` : "";
+
+    const item = document.createElement("div");
+    item.className = "review-item " + (isCorrect ? "correct" : "wrong");
+    item.innerHTML = `
+      <div style="display:flex; justify-content:space-between; font-weight:700; margin-bottom:6px;">
+        <span>Q${q.id} • ${q.part}</span>
+        <span style="color:${isCorrect ? 'var(--success)' : 'var(--danger)'};">${isCorrect ? "✓ Correct" : "✗ Incorrect"}</span>
+      </div>
+      <div style="font-size:18px; font-weight:700; white-space:pre-line;">${q.zh}</div>
+      <div class="py-text">${q.py}</div>
+      ${audioHtml}
+      <div style="margin-top:8px; font-size:14px;">
+        <div><strong>Your Answer:</strong> ${userText}</div>
+        <div style="color:var(--success);"><strong>Correct Answer:</strong> ${correctText}</div>
+      </div>
+      <div class="rationale-box"><strong>Wazahat:</strong> ${q.rationale}</div>
+    `;
+    reviewContainer.appendChild(item);
+  });
+}
+
+function restartExam() {
+  currentIdx = 0;
+  userAnswers = new Array(QUESTIONS.length).fill(null);
+  flagged = new Array(QUESTIONS.length).fill(false);
+  timerSeconds = 18 * 60;
+  document.getElementById("timerText").textContent = "18:00";
+  document.getElementById("timerBox").classList.remove("low");
+  document.getElementById("resultScreen").classList.add("hidden");
+  startExam();
+}
+</script>
+</body>
+</html>
